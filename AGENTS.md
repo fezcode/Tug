@@ -115,6 +115,7 @@ The installer is the only release asset: no ZIP, no checksum file.
 - Never clean all of `dist`; `build.ps1` only replaces `dist/<rid>`.
 - `LICENSE.txt` reaches the install folder through the `dist/win-x64` payload, not a
   `[[files]]` entry: Forge drops a `[[files]]` source that is also a licence step's file.
-- Installer hooks: `before_install --quit` (upgrade), `after_install --autostart on`
-  (fresh install only), `before_uninstall --quit` and `--autostart off`.
+- Installer hooks: `before_install --quit` (upgrade), `before_uninstall --quit` and
+  `--autostart off`. The installer must never turn "Start with Windows" on: that is
+  decided only in the settings window (the user asked for this on 2026-12-13).
 - Keep the Forge ID `com.fezcode.tug` stable.

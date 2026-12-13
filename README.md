@@ -117,8 +117,8 @@ replace it.
 ## Install
 
 Download `Tug-Setup-x.y.z.exe` from the [latest release](https://github.com/fezcode/Tug/releases/latest)
-and run it. The installer starts Tug and registers it to start with Windows; untick
-**Start Tug with Windows** on the General page if you would rather start it yourself.
+and run it. The installer starts Tug but does not register anything to run at startup. To have Tug
+start with Windows, tick **Start Tug with Windows** on the General page of its settings.
 
 Tug then sits in the tray. Left-click the icon to switch it off and on (it turns grey when off),
 right-click for Settings, How it works, the log and Exit.

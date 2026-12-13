@@ -67,7 +67,7 @@ body  = "Copying files to your system."
 [[steps]]
 type  = "finish"
 title = "Installation Complete"
-body  = "Tug has been installed and will start with Windows (you can turn that off in its settings).\n\nHold Alt and drag any window. Right-click the tray icon for Settings and \"How it works\".\n\nClick Finish to close the installer."
+body  = "Tug has been installed.\n\nHold Alt and drag any window. Right-click the tray icon for Settings and \"How it works\". To have Tug start with Windows, tick \"Start Tug with Windows\" in its settings.\n\nClick Finish to close the installer."
 
 [[steps.launches]]
 kind    = "app"
@@ -92,19 +92,9 @@ timeout  = 20
 on_error = "ignore"
 modes    = ["upgrade", "reinstall"]
 
-# A fresh install registers the elevated logon task ("Start Tug with Windows").
-# Upgrades keep whatever the user chose in the settings window.
-[[run]]
-when     = "after_install"
-exe      = "${INSTALLDIR}/Tug.exe"
-args     = ["--autostart", "on"]
-wait     = true
-hidden   = true
-timeout  = 30
-on_error = "ignore"
-modes    = ["install"]
-
-# Before files are removed: stop Tug and take its logon task away.
+# The installer never registers Tug to start with Windows: that is the user's choice, made in
+# the settings window. Uninstalling does take the logon task away if the user created one.
+# Before files are removed: stop Tug and remove its logon task.
 [[run]]
 when     = "before_uninstall"
 exe      = "${INSTALLDIR}/Tug.exe"
