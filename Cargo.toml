@@ -1,6 +1,6 @@
 [package]
 name = "tug"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Hold a key and drag anywhere in a window to move or resize it"
 build = "build.rs"
