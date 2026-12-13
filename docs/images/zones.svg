@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect width="760" height="330" rx="14" fill="#1f2530"/>
+  <g font-size="13" fill="#c9d3e3" text-anchor="middle">
+    <!-- halves -->
+    <rect x="30" y="56" width="210" height="130" rx="8" fill="#2a3242" stroke="#55627a"/>
+    <rect x="34" y="60" width="101" height="122" rx="5" fill="#3b82f6" fill-opacity=".55" stroke="#8ab4ff"/>
+    <circle cx="34" cy="121" r="5" fill="#ffffff"/>
+    <text x="135" y="216">Left or right edge</text>
+    <text x="135" y="236" fill="#8d9ab0">half of the screen</text>
+    <!-- quarters -->
+    <rect x="275" y="56" width="210" height="130" rx="8" fill="#2a3242" stroke="#55627a"/>
+    <rect x="380" y="60" width="101" height="59" rx="5" fill="#3b82f6" fill-opacity=".55" stroke="#8ab4ff"/>
+    <circle cx="481" cy="60" r="5" fill="#ffffff"/>
+    <text x="380" y="216">A corner</text>
+    <text x="380" y="236" fill="#8d9ab0">a quarter of the screen</text>
+    <!-- maximize -->
+    <rect x="520" y="56" width="210" height="130" rx="8" fill="#2a3242" stroke="#55627a"/>
+    <rect x="524" y="60" width="202" height="122" rx="5" fill="#3b82f6" fill-opacity=".55" stroke="#8ab4ff"/>
+    <circle cx="625" cy="60" r="5" fill="#ffffff"/>
+    <text x="625" y="216">Top edge</text>
+    <text x="625" y="236" fill="#8d9ab0">maximized</text>
+  </g>
+  <text x="380" y="34" font-size="15" font-weight="600" fill="#eef2f8" text-anchor="middle">Drag until the pointer touches a screen edge, then let go</text>
+  <text x="380" y="286" font-size="13" fill="#8d9ab0" text-anchor="middle">A preview shows the area before you release. The edge between two monitors never counts.</text>
+  <text x="380" y="306" font-size="13" fill="#8d9ab0" text-anchor="middle">Dragging the window away again gives it back its earlier size.</text>
+</svg>

@@ -1,0 +1,147 @@
+# Tug installer -- built with Forge (https://github.com/fezcode/Forge)
+#
+#   .\installer.ps1                build + dist/installer/Tug-Setup-<version>.exe
+#
+# Keep [app] version in step with the version in Cargo.toml (use .\version.ps1).
+# Everything else reads it back as ${app.version}.
+
+[app]
+name    = "Tug"
+version = "0.1.0"
+id      = "com.fezcode.tug"
+icon    = "assets/Tug.ico"
+
+[meta]
+publisher   = "Fezcode"
+homepage    = "https://github.com/fezcode/Tug"
+support_url = "https://github.com/fezcode/Tug/issues"
+comments    = "Hold Alt and drag anywhere in a window to move or resize it"
+
+[ui]
+# available themes: glass, huh, console, mica
+theme        = "glass"
+window_title = "Tug ${app.version} Setup"
+
+# Tug runs as administrator and starts at logon from an elevated task. Its exe must
+# therefore live where only an administrator can replace it: Program Files, never a
+# per-user folder.
+[install]
+default_dir = "${PROGRAMFILES}/Tug"
+
+[uninstall]
+keep = []
+
+# settings.toml and tug.log live here. A plain uninstall keeps them; "Also remove my
+# settings and data" (--purge-settings) deletes them.
+settings_dirs = ["${APPDATA}/fezcode/Tug"]
+
+# Only written by a Tug that was run without administrator rights (older builds).
+registry_values = ["HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Tug"]
+
+[[steps]]
+type  = "welcome"
+title = "Tug ${app.version}"
+body  = "This wizard will install Tug ${app.version} on your computer.\n\nTug lets you hold Alt and drag anywhere in a window to move it, or right-drag to resize it, with magnetic edges and screen-edge snapping. It sits in the tray and is built to keep working.\n\nClick Next to continue."
+
+[[steps]]
+type  = "license"
+title = "License Agreement"
+body  = "Tug is released under the MIT License. Please review the terms below before continuing."
+file  = "LICENSE.txt"
+
+[[steps]]
+type  = "folder"
+title = "Select Folder"
+body  = "Choose where to install Tug ${app.version}. Tug runs as administrator, so keep it in a folder that only administrators can change, such as Program Files."
+
+[[steps]]
+type  = "shortcuts"
+title = "Select Optional Tasks"
+body  = "Check the items you would like the installer to perform."
+
+[[steps]]
+type  = "install"
+title = "Installing..."
+body  = "Copying files to your system."
+
+[[steps]]
+type  = "finish"
+title = "Installation Complete"
+body  = "Tug has been installed and will start with Windows (you can turn that off in its settings).\n\nHold Alt and drag any window. Right-click the tray icon for Settings and \"How it works\".\n\nClick Finish to close the installer."
+
+[[steps.launches]]
+kind    = "app"
+target  = "${INSTALLDIR}/Tug.exe"
+label   = "Start Tug"
+checked = true
+
+# Application payload: Tug.exe and LICENSE.txt.
+[[dirs]]
+src = "dist/win-x64"
+dst = "${INSTALLDIR}"
+
+# A running Tug holds Tug.exe open. Ask it to quit before the file is replaced
+# (this runs the new exe from the staged payload; --quit returns once it has gone).
+[[run]]
+when     = "before_install"
+exe      = "${INSTALLDIR}/Tug.exe"
+args     = ["--quit"]
+wait     = true
+hidden   = true
+timeout  = 20
+on_error = "ignore"
+modes    = ["upgrade", "reinstall"]
+
+# A fresh install registers the elevated logon task ("Start Tug with Windows").
+# Upgrades keep whatever the user chose in the settings window.
+[[run]]
+when     = "after_install"
+exe      = "${INSTALLDIR}/Tug.exe"
+args     = ["--autostart", "on"]
+wait     = true
+hidden   = true
+timeout  = 30
+on_error = "ignore"
+modes    = ["install"]
+
+# Before files are removed: stop Tug and take its logon task away.
+[[run]]
+when     = "before_uninstall"
+exe      = "${INSTALLDIR}/Tug.exe"
+args     = ["--quit"]
+wait     = true
+hidden   = true
+timeout  = 20
+on_error = "ignore"
+modes    = ["uninstall"]
+
+[[run]]
+when     = "before_uninstall"
+exe      = "${INSTALLDIR}/Tug.exe"
+args     = ["--autostart", "off"]
+wait     = true
+hidden   = true
+timeout  = 30
+on_error = "ignore"
+modes    = ["uninstall"]
+
+[[shortcuts]]
+target   = "${INSTALLDIR}/Tug.exe"
+location = "${STARTMENU}/Tug/Tug.lnk"
+name     = "Tug"
+icon     = "${INSTALLDIR}/Tug.exe"
+label    = "Create Start Menu Entry"
+optional = true
+default  = true
+
+[[registry]]
+hive  = "HKCU"
+key   = "Software\\Fezcode\\Tug"
+value = "InstallDir"
+data  = "${INSTALLDIR}"
+
+[[registry]]
+hive  = "HKCU"
+key   = "Software\\Fezcode\\Tug"
+value = "Version"
+data  = "${app.version}"
