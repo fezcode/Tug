@@ -336,15 +336,6 @@ fn tray_update(h: HWND, add: bool) {
 }
 
 pub fn notify(title: &str, text: &str) {
-    balloon(title, text, NIIF_WARNING);
-}
-
-/// A plain announcement, without the warning sign.
-pub fn announce(title: &str, text: &str) {
-    balloon(title, text, NIIF_INFO);
-}
-
-fn balloon(title: &str, text: &str, flags: u32) {
     let h = MAIN.load(Relaxed) as HWND;
     if h.is_null() {
         return;
@@ -353,7 +344,7 @@ fn balloon(title: &str, text: &str, flags: u32) {
     d.uFlags = NIF_INFO;
     copy_to(&mut d.szInfoTitle, title);
     copy_to(&mut d.szInfo, text);
-    d.dwInfoFlags = flags;
+    d.dwInfoFlags = NIIF_WARNING;
     unsafe {
         Shell_NotifyIconW(NIM_MODIFY, &d);
     }
@@ -675,23 +666,6 @@ pub fn run(first_run: bool) {
         tray_update(main, true);
         WTSRegisterSessionNotification(main, NOTIFY_FOR_THIS_SESSION);
         SetTimer(main, TIMER_WATCH, 2000, None);
-
-        // Say that Tug is up: the tray icon may be tucked away in the overflow area.
-        let key = config::get()
-            .general
-            .modifier
-            .split('+')
-            .map(|p| {
-                let p = p.trim();
-                let mut c = p.chars();
-                c.next().map(|f| f.to_uppercase().chain(c).collect::<String>()).unwrap_or_default()
-            })
-            .collect::<Vec<_>>()
-            .join("+");
-        announce(
-            "Tug is running",
-            &format!("Hold {key} and drag a window to move it. Settings are in the tray icon."),
-        );
 
         if first_run {
             // nothing on screen says Tug is running: introduce it once
