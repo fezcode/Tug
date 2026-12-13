@@ -70,10 +70,74 @@ fn render(size: usize, enabled: bool) -> Vec<u8> {
     px
 }
 
+fn crc32(data: &[u8]) -> u32 {
+    let mut crc = 0xFFFF_FFFFu32;
+    for &b in data {
+        crc ^= b as u32;
+        for _ in 0..8 {
+            crc = if crc & 1 != 0 { (crc >> 1) ^ 0xEDB8_8320 } else { crc >> 1 };
+        }
+    }
+    !crc
+}
+
+fn chunk(out: &mut Vec<u8>, kind: &[u8; 4], data: &[u8]) {
+    out.extend_from_slice(&(data.len() as u32).to_be_bytes());
+    let mut body = kind.to_vec();
+    body.extend_from_slice(data);
+    out.extend_from_slice(&body);
+    out.extend_from_slice(&crc32(&body).to_be_bytes());
+}
+
+/// A PNG of the icon. The pixel data is stored uncompressed, which keeps this free of any
+/// compression code; it is a build-time asset and a quarter of a megabyte at most.
+fn png(size: usize, enabled: bool) -> Vec<u8> {
+    let bgra = render(size, enabled);
+    let mut raw = Vec::with_capacity(size * (size * 4 + 1));
+    for y in 0..size {
+        raw.push(0); // filter: none
+        let row = size - 1 - y; // render() is bottom-up
+        for x in 0..size {
+            let o = (row * size + x) * 4;
+            raw.extend_from_slice(&[bgra[o + 2], bgra[o + 1], bgra[o], bgra[o + 3]]);
+        }
+    }
+    let (mut a, mut b) = (1u32, 0u32);
+    for &v in &raw {
+        a = (a + v as u32) % 65521;
+        b = (b + a) % 65521;
+    }
+    let mut z = vec![0x78, 0x01];
+    let blocks: Vec<&[u8]> = raw.chunks(65535).collect();
+    for (i, block) in blocks.iter().enumerate() {
+        z.push((i + 1 == blocks.len()) as u8);
+        z.extend_from_slice(&(block.len() as u16).to_le_bytes());
+        z.extend_from_slice(&(!(block.len() as u16)).to_le_bytes());
+        z.extend_from_slice(block);
+    }
+    z.extend_from_slice(&((b << 16) | a).to_be_bytes());
+
+    let mut out = vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
+    let mut ihdr = Vec::new();
+    ihdr.extend_from_slice(&(size as u32).to_be_bytes());
+    ihdr.extend_from_slice(&(size as u32).to_be_bytes());
+    ihdr.extend_from_slice(&[8, 6, 0, 0, 0]); // 8-bit RGBA
+    chunk(&mut out, b"IHDR", &ihdr);
+    chunk(&mut out, b"IDAT", &z);
+    chunk(&mut out, b"IEND", &[]);
+    out
+}
+
 fn ico(enabled: bool) -> Vec<u8> {
     let sizes = [16usize, 20, 24, 32, 40, 48, 64, 256];
     let mut images = Vec::new();
     for &s in &sizes {
+        if s >= 256 {
+            // The large frame is a PNG, as Windows itself writes it; tools that read icons
+            // (the Airlift catalog among them) look for exactly this frame.
+            images.push(png(s, enabled));
+            continue;
+        }
         let mut img = Vec::new();
         img.extend_from_slice(&40u32.to_le_bytes());
         img.extend_from_slice(&(s as i32).to_le_bytes());
